@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E8566C">
+<title>Barriguinha — Calculadora Gestacional</title>
+<style>
+:root{
+  --rosa:#E8566C; --rosa-esc:#C93D55; --pessego:#FFE3DC; --creme:#FFF8F4;
+  --ameixa:#4A2340; --texto:#3A2A33; --suave:#8A7480; --linha:#F0DAD6;
+  --verde:#2E9E78; --amarelo:#F2A93B; --vermelho:#D93848;
+  --raio:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--creme);color:var(--texto);line-height:1.45;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit}
+.topo{background:linear-gradient(135deg,var(--rosa),#F08A6E);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 64px;border-radius:0 0 32px 32px}
+.marca{display:flex;align-items:center;gap:12px}
+.marca svg{width:46px;height:46px;flex:none}
+.marca h1{font-size:1.6rem;letter-spacing:-.5px;line-height:1}
+.marca p{font-size:.85rem;opacity:.9;margin-top:3px}
+main{max-width:560px;margin:-44px auto 0;padding:0 14px 28px}
+.card{background:#fff;border-radius:var(--raio);box-shadow:0 6px 24px rgba(74,35,64,.08);padding:18px;margin-bottom:14px}
+.card h2{font-size:1.05rem;color:var(--ameixa);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.abas{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--pessego);padding:4px;border-radius:14px;margin-bottom:16px}
+.abas button{border:0;background:transparent;padding:9px 2px;border-radius:11px;font-size:.82rem;font-weight:600;color:var(--ameixa);cursor:pointer}
+.abas button.ativo{background:#fff;color:var(--rosa-esc);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.campo{margin-bottom:12px}
+.campo label{display:block;font-size:.82rem;font-weight:600;color:var(--suave);margin-bottom:5px}
+.campo input,.campo select{width:100%;border:1.5px solid var(--linha);border-radius:12px;padding:11px 12px;background:#fff;outline:none;min-height:46px}
+.campo input:focus,.campo select:focus{border-color:var(--rosa)}
+.linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dica{font-size:.78rem;color:var(--suave);margin-top:4px}
+.ref{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--linha);padding-top:12px;margin-top:4px}
+.ref label{font-size:.82rem;color:var(--suave);display:flex;align-items:center;gap:6px}
+.ref input[type=date]{border:1.5px solid var(--linha);border-radius:10px;padding:6px 8px;font-size:.85rem}
+.btn{width:100%;border:0;background:var(--rosa);color:#fff;font-weight:700;font-size:1rem;padding:14px;border-radius:14px;margin-top:14px;cursor:pointer;box-shadow:0 6px 16px rgba(232,86,108,.35)}
+.btn:active{transform:scale(.99);background:var(--rosa-esc)}
+.erro{background:#FDECEE;color:var(--vermelho);border-radius:12px;padding:10px 12px;font-size:.88rem;margin-top:12px;display:none}
+.oculto{display:none!important}
+/* resultado */
+.ig{text-align:center;padding:6px 0 4px}
+.ig .num{font-size:2.6rem;font-weight:800;color:var(--rosa-esc);letter-spacing:-1px;line-height:1.1}
+.ig .num small{font-size:1.1rem;font-weight:700;color:var(--ameixa)}
+.selos{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 4px}
+.selo{background:var(--pessego);color:var(--ameixa);font-size:.78rem;font-weight:700;padding:5px 10px;border-radius:999px}
+.selo.verde{background:#E1F5EE;color:var(--verde)}
+.selo.amar{background:#FDF0DC;color:#A66A10}
+.selo.verm{background:#FDECEE;color:var(--vermelho)}
+.trilha{margin:18px 4px 8px;position:relative}
+.trilha .barra{height:12px;background:var(--pessego);border-radius:99px;overflow:hidden;display:flex}
+.trilha .barra i{display:block;height:100%}
+.trilha .prog{position:absolute;top:0;left:0;height:12px;border-radius:99px;background:linear-gradient(90deg,#F7A08B,var(--rosa))}
+.trilha .pino{position:absolute;top:-7px;width:26px;height:26px;margin-left:-13px;background:#fff;border:3px solid var(--rosa);border-radius:50%;display:grid;place-items:center;font-size:12px}
+.trilha .marcas{display:flex;justify-content:space-between;font-size:.7rem;color:var(--suave);margin-top:6px}
+.datas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.datas div{background:var(--creme);border-radius:12px;padding:10px}
+.datas span{display:block;font-size:.72rem;color:var(--suave);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.datas b{font-size:.98rem;color:var(--ameixa)}
+.datas em{display:block;font-style:normal;font-size:.75rem;color:var(--rosa-esc);font-weight:600}
+.aviso{font-size:.75rem;color:var(--suave);margin-top:12px;text-align:center}
+/* semana */
+.nav-sem{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.nav-sem button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--linha);background:#fff;font-size:1.1rem;color:var(--rosa-esc);cursor:pointer}
+.nav-sem button:disabled{opacity:.3}
+.nav-sem .titulo{text-align:center}
+.nav-sem .titulo b{font-size:1.15rem;color:var(--ameixa);display:block}
+.nav-sem .titulo span{font-size:.78rem;color:var(--suave)}
+.tamanho{display:flex;align-items:center;gap:14px;background:var(--creme);border-radius:14px;padding:12px;margin-bottom:12px}
+.tamanho .emo{font-size:2.4rem;width:58px;height:58px;display:grid;place-items:center;background:#fff;border-radius:50%;flex:none}
+.tamanho p{font-size:.88rem}
+.tamanho b{color:var(--ameixa)}
+.subabas{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+.subabas button{padding:7px 2px!important;font-size:.74rem!important;border:1.5px solid var(--linha);background:#fff;border-radius:999px;padding:7px 12px;font-size:.8rem;font-weight:600;color:var(--suave);cursor:pointer}
+.subabas button.ativo{background:var(--ameixa);border-color:var(--ameixa);color:#fff}
+.painel p{font-size:.92rem}
+.painel ul{list-style:none}
+.painel li{padding:9px 0;border-bottom:1px solid var(--linha);font-size:.9rem}
+.painel li:last-child{border:0}
+.painel li b{color:var(--ameixa)}
+.alerta-box{background:#FDECEE;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.85rem;color:#8E1F2C}
+/* calendário */
+.tl{list-style:none;position:relative;margin-left:8px}
+.tl:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:var(--linha)}
+.tl li{position:relative;padding:0 0 14px 26px}
+.tl li:before{content:"";position:absolute;left:0;top:4px;width:14px;height:14px;border-radius:50%;background:#fff;border:2.5px solid var(--linha)}
+.tl li.feito:before{background:var(--verde);border-color:var(--verde)}
+.tl li.agora:before{background:var(--rosa);border-color:var(--rosa);box-shadow:0 0 0 4px rgba(232,86,108,.2)}
+.tl li.prox:before{border-color:var(--rosa)}
+.tl .q{font-size:.75rem;color:var(--suave);font-weight:600}
+.tl .t{font-size:.92rem;font-weight:700;color:var(--ameixa)}
+.tl .d{font-size:.82rem;color:var(--texto)}
+.tl li.feito .t{color:var(--suave)}
+.etq{display:inline-block;font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:4px;vertical-align:middle}
+.etq.feito{background:#E1F5EE;color:var(--verde)}
+.etq.agora{background:var(--rosa);color:#fff}
+.etq.prox{background:var(--pessego);color:var(--rosa-esc)}
+details{border-bottom:1px solid var(--linha)}
+details:last-child{border:0}
+summary{list-style:none;cursor:pointer;padding:12px 0;font-weight:700;color:var(--ameixa);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.93rem}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";color:var(--rosa);font-size:1.3rem;font-weight:400}
+details[open] summary:after{content:"–"}
+summary small{display:block;font-weight:600;color:var(--suave);font-size:.75rem}
+details .corpo{padding:0 0 12px;font-size:.88rem}
+details .corpo li{margin-left:18px;margin-bottom:4px}
+.vac{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--linha)}
+.vac:last-child{border:0}
+.vac .ic{width:38px;height:38px;border-radius:12px;background:var(--pessego);display:grid;place-items:center;font-size:1.2rem;flex:none}
+.vac b{color:var(--ameixa);font-size:.93rem}
+.vac p{font-size:.84rem}
+.vac .quando{font-size:.75rem;font-weight:700;color:var(--rosa-esc)}
+.rodape{text-align:center;font-size:.74rem;color:var(--suave);padding:6px 16px 20px}
+.rodape a{color:var(--rosa-esc)}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="marca">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#fff" opacity=".22"/><path d="M23 8c1 5 1 9-1 13 13 2 21 11 19 22-1 8-8 13-17 13" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 35c1.6-2.4 5.6-1.6 5.6 1.4 0 2.6-3.2 4.6-5.6 6.4-2.4-1.8-5.6-3.8-5.6-6.4 0-3 4-3.8 5.6-1.4z" fill="#fff"/></svg>
+    <div><h1>Barriguinha</h1><p>Sua gestação, semana a semana</p></div>
+  </div>
+</header>
+
+<main>
+  <!-- CALCULADORA -->
+  <section class="card" id="calc">
+    <h2>🧮 Calcular idade gestacional</h2>
+    <div class="abas" role="tablist">
+      <button class="ativo" data-m="dum">DUM</button>
+      <button data-m="us">Ultrassom</button>
+      <button data-m="fiv">FIV</button>
+      <button data-m="dpp">DPP</button>
+    </div>
+
+    <div class="metodo" data-m="dum">
+      <div class="campo"><label for="dum">Primeiro dia da última menstruação</label><input type="date" id="dum"></div>
+      <p class="dica">Mais confiável para ciclos regulares de cerca de 28 dias.</p>
+    </div>
+    <div class="metodo oculto" data-m="us">
+      <div class="campo"><label for="usData">Data do ultrassom</label><input type="date" id="usData"></div>
+      <div class="linha2">
+        <div class="campo"><label for="usSem">Semanas no laudo</label><input type="number" id="usSem" min="4" max="42" inputmode="numeric" placeholder="ex.: 12"></div>
+        <div class="campo"><label for="usDia">Dias</label><select id="usDia"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      </div>
+      <p class="dica">Use a idade gestacional do <b>primeiro</b> ultrassom, de preferência até 13 semanas: é o mais preciso.</p>
+    </div>
+    <div class="metodo oculto" data-m="fiv">
+      <div class="campo"><label for="fivData">Data da transferência do embrião</label><input type="date" id="fivData"></div>
+      <div class="campo"><label for="fivDia">Dia do embrião na transferência</label>
+        <select id="fivDia">
+          <option value="2">D2 — 4 células</option>
+          <option value="3" selected>D3 — clivagem (≈8 células)</option>
+          <option value="4">D4 — mórula</option>
+          <option value="5">D5 — blastocisto</option>
+          <option value="6">D6 — blastocisto expandido</option>
+        </select></div>
+      <p class="dica">Vale para fertilização in vitro (FIV) e transferência de embrião congelado (FET).</p>
+    </div>
+    <div class="metodo oculto" data-m="dpp">
+      <div class="campo"><label for="dpp">Data provável do parto já informada</label><input type="date" id="dpp"></div>
+      <p class="dica">Use quando o médico já te passou a DPP.</p>
+    </div>
+
+    <div class="ref">
+      <label><input type="checkbox" id="refOutra"> Calcular para outra data</label>
+      <input type="date" id="refData" class="oculto">
+    </div>
+    <button class="btn" id="btnCalc">Calcular</button>
+    <div class="erro" id="erro"></div>
+  </section>
+
+  <!-- RESULTADO -->
+  <section class="card oculto" id="resultado">
+    <div class="ig">
+      <div class="num" id="rIG"></div>
+      <div class="selos" id="rSelos"></div>
+    </div>
+    <div class="trilha">
+      <div class="barra"><i style="width:32.5%;background:#FBD3CA"></i><i style="width:35%;background:#F9C0B4"></i><i style="width:32.5%;background:#F6AE9F"></i></div>
+      <div class="prog" id="rProg"></div>
+      <div class="pino" id="rPino">💗</div>
+      <div class="marcas"><span>0</span><span>1º tri</span><span>14</span><span>2º tri</span><span>28</span><span>3º tri</span><span>40 sem</span></div>
+    </div>
+    <div class="datas">
+      <div><span>Data provável do parto</span><b id="rDPP"></b><em id="rFalta"></em></div>
+      <div><span>Início (DUM)</span><b id="rDUM"></b></div>
+      <div><span>Concepção estimada</span><b id="rConc"></b></div>
+      <div><span>Calculado para</span><b id="rRef"></b></div>
+    </div>
+    <p class="aviso">Estimativa. A idade gestacional deve ser confirmada pelo ultrassom e pela equipe que acompanha o pré-natal.</p>
+  </section>
+
+  <!-- SEMANA A SEMANA -->
+  <section class="card oculto" id="semanas">
+    <h2>👶 Semana a semana</h2>
+    <div class="nav-sem">
+      <button id="semAnt" aria-label="Semana anterior">‹</button>
+      <div class="titulo"><b id="sTitulo"></b><span id="sSub"></span></div>
+      <button id="semProx" aria-label="Próxima semana">›</button>
+    </div>
+    <div class="tamanho"><div class="emo" id="sEmo"></div><p id="sTam"></p></div>
+    <div class="subabas">
+      <button class="ativo" data-p="bebe">Bebê</button>
+      <button data-p="mae">Gestante</button>
+      <button data-p="exames">Exames</button>
+      <button data-p="alerta">Alertas</button>
+    </div>
+    <div class="painel" id="sPainel"></div>
+  </section>
+
+  <!-- CALENDÁRIO -->
+  <section class="card oculto" id="calendario">
+    <h2>📅 Calendário da gestação</h2>
+    <ul class="tl" id="tl"></ul>
+  </section>
+
+  <!-- PRÉ-NATAL -->
+  <section class="card">
+    <h2>🩺 Cronograma do pré-natal</h2>
+    <div id="prenatal"></div>
+  </section>
+
+  <!-- VACINAS -->
+  <section class="card">
+    <h2>💉 Vacinas na gestação</h2>
+    <div id="vacinas"></div>
+    <p class="aviso">Calendário Nacional de Vacinação da Gestante (Ministério da Saúde, 2026). Leve a caderneta de vacinação às consultas.</p>
+  </section>
+
+  <!-- SEMANAS X MESES -->
+  <section class="card">
+    <h2>🗓️ Por que contar em semanas?</h2>
+    <p style="font-size:.9rem">A gestação dura em média <b>40 semanas (280 dias)</b>, contadas a partir do 1º dia da última menstruação, cerca de duas semanas antes da concepção. Os meses têm tamanhos diferentes e não "fecham" com as semanas, por isso médicos usam semanas e dias (ex.: 24s3d). Na prática, os 9 meses correspondem a:</p>
+    <div class="painel" style="margin-top:8px"><ul id="mesesTab"></ul></div>
+  </section>
+
+  <p class="rodape">Barriguinha é uma ferramenta informativa e não substitui a avaliação médica.<br>Em caso de sinais de alerta, procure atendimento imediatamente.</p>
+</main>
+
+<script>
+(function(){
+"use strict";
+const DIA = 86400000;
+
+/* ---------- Conteúdo semana a semana (4 a 42) ---------- */
+// [comprimento, peso, comparação, emoji, bebê, gestante]
+const SEM = {
+ 4:["≈1 mm","—","uma semente de papoula","🌱","O embrião acabou de se implantar no útero. As células se organizam em camadas que darão origem a todos os órgãos.","A menstruação atrasa e o teste de farmácia já pode dar positivo. Comece ou mantenha o ácido fólico."],
+ 5:["≈2 mm","—","uma semente de gergelim","🌱","Forma-se o tubo neural, que vai originar o cérebro e a medula espinhal. Surge o coração primitivo.","Enjoo, sono e seios sensíveis podem começar. Marque a primeira consulta de pré-natal."],
+ 6:["≈5 mm","—","uma lentilha","🫘","O coração começa a bater e já pode ser visto no ultrassom transvaginal. Aparecem os brotos dos braços e das pernas.","As náuseas costumam aumentar. Refeições pequenas e frequentes ajudam."],
+ 7:["≈1 cm","&lt;1 g","um mirtilo","🫐","O cérebro cresce rapidamente. Começam a se formar olhos, ouvidos e boca.","Urinar mais vezes é comum: o volume de sangue aumenta e o útero cresce."],
+ 8:["≈1,6 cm","≈1 g","uma framboesa","🍇","Os dedos começam a se separar e o embrião já faz pequenos movimentos, ainda imperceptíveis.","Bom momento para o ultrassom de datação, se ainda não foi feito."],
+ 9:["≈2,3 cm","≈2 g","uma azeitona","🫒","Os principais órgãos já estão esboçados e a 'cauda' embrionária desaparece.","Cansaço e oscilações de humor são esperados. Descanse sempre que puder."],
+ 10:["≈3,1 cm","≈4 g","um morango","🍓","Agora é chamado de feto. Começam a se formar as unhas e as articulações.","A partir de 10 semanas, o teste de DNA fetal no sangue materno (NIPT) pode ser feito, se indicado."],
+ 11:["≈4,1 cm","≈7 g","um figo","🫒","Os órgãos genitais começam a se diferenciar e os ossos iniciam a calcificação.","Programe o ultrassom morfológico do 1º trimestre (11 a 14 semanas)."],
+ 12:["≈5,4 cm","≈14 g","um limão","🍋","Surgem os reflexos: o bebê abre e fecha as mãos. Os rins começam a produzir urina.","Os enjoos tendem a diminuir. O útero começa a subir acima da pelve."],
+ 13:["≈7,4 cm","≈23 g","uma vagem de ervilha","🫛","As cordas vocais se formam e o intestino se acomoda dentro do abdome. Últimos dias do 1º trimestre.","O risco de perda gestacional cai bastante ao fim do 1º trimestre."],
+ 14:["≈8,7 cm","≈43 g","um limão-siciliano","🍋","Começa o 2º trimestre. O bebê faz caretas e pode levar o dedo à boca.","Costuma ser a fase de mais disposição. Mantenha atividade física leve, se liberada."],
+ 15:["≈10 cm","≈70 g","uma maçã","🍎","Os ossos ficam mais firmes e o bebê já percebe a luz através das pálpebras.","Nariz entupido e sangramento na gengiva são comuns por efeito hormonal."],
+ 16:["≈11,6 cm","≈100 g","um abacate","🥑","Os músculos do pescoço e das costas se fortalecem e a cabeça fica mais erguida.","Algumas mulheres, principalmente quem já teve filhos, sentem os primeiros movimentos."],
+ 17:["≈13 cm","≈140 g","uma pera","🍐","Começa o acúmulo de gordura sob a pele e o esqueleto troca cartilagem por osso.","A barriga fica mais aparente. Hidrate a pele e use roupas confortáveis."],
+ 18:["≈14 cm","≈190 g","um pimentão","🫑","O sistema auditivo se desenvolve: ele passa a ouvir sons internos, como o coração da mãe.","Dormir de lado, de preferência o esquerdo, tende a ficar mais confortável."],
+ 19:["≈15 cm","≈240 g","uma manga","🥭","A pele ganha o vérnix, uma camada gordurosa que a protege dentro do líquido amniótico.","Programe o morfológico do 2º trimestre (20 a 24 semanas)."],
+ 20:["≈25 cm","≈300 g","uma banana","🍌","Metade do caminho! Os movimentos ficam mais fortes e o sexo costuma ser visível no ultrassom.","A partir de 20 semanas, tome a vacina dTpa. O fundo do útero chega perto do umbigo."],
+ 21:["≈27 cm","≈360 g","uma cenoura","🥕","O bebê engole líquido amniótico e treina o sistema digestivo.","Cãibras nas pernas e azia podem aparecer."],
+ 22:["≈28 cm","≈430 g","um mamão papaia","🥭","Sobrancelhas e cílios estão formados e o tato fica mais apurado.","Estrias podem surgir. Mantenha a pele hidratada."],
+ 23:["≈29 cm","≈500 g","uma toranja","🍊","Os pulmões formam os vasos que farão as trocas gasosas depois do nascimento.","Pés um pouco inchados no fim do dia são comuns; inchaço súbito no rosto e nas mãos, não."],
+ 24:["≈30 cm","≈600 g","uma espiga de milho","🌽","Marco de viabilidade: com UTI neonatal, alguns bebês nascidos agora conseguem sobreviver.","Entre 24 e 28 semanas é feita a curva glicêmica (TOTG) para rastrear diabetes gestacional."],
+ 25:["≈35 cm","≈660 g","uma couve-flor","🥦","As mãos estão mais coordenadas e o bebê reage à voz da mãe com movimentos.","Dores nas costas podem aumentar: atenção à postura e ao calçado."],
+ 26:["≈36 cm","≈760 g","um pé de alface","🥬","Os olhos começam a se abrir e os pulmões passam a produzir surfactante.","Podem surgir contrações de treinamento (Braxton Hicks): irregulares e sem dor forte."],
+ 27:["≈37 cm","≈875 g","um brócolis grande","🥦","Última semana do 2º trimestre. O cérebro está muito ativo e há ciclos de sono e vigília.","Se o seu sangue for Rh negativo, converse sobre o Coombs indireto e a imunoglobulina anti-D."],
+ 28:["≈38 cm","≈1 kg","uma berinjela","🍆","Começa o 3º trimestre. O bebê pisca e tem soluços, que a mãe sente como 'pulsinhos'.","A partir de 28 semanas, tome a vacina contra o VSR. As consultas passam a ser quinzenais."],
+ 29:["≈39 cm","≈1,15 kg","uma abóbora pequena","🎃","Os ossos estão formados, mas ainda macios. O ganho de peso acelera.","Observe os movimentos do bebê todos os dias: você já conhece o ritmo dele."],
+ 30:["≈40 cm","≈1,3 kg","um repolho","🥬","A medula óssea assume a produção das células do sangue e o lanugo começa a cair.","Falta de ar e azia são comuns: o útero empurra o diafragma e o estômago."],
+ 31:["≈41 cm","≈1,5 kg","um coco","🥥","Os cinco sentidos estão funcionando e o bebê vira a cabeça em direção à luz.","Comece a pensar no plano de parto e na mala da maternidade."],
+ 32:["≈42 cm","≈1,7 kg","um melão pequeno","🍈","Unhas completas. A maioria dos bebês já está de cabeça para baixo.","O ultrassom do 3º trimestre avalia crescimento, posição e líquido, conforme indicação."],
+ 33:["≈44 cm","≈1,9 kg","um abacaxi","🍍","O bebê recebe anticorpos da mãe pela placenta, que vão protegê-lo nos primeiros meses.","Insônia e vontade frequente de urinar podem voltar."],
+ 34:["≈45 cm","≈2,1 kg","um melão","🍈","O sistema nervoso e os pulmões estão quase maduros.","Visite a maternidade e deixe documentos e exames organizados."],
+ 35:["≈46 cm","≈2,4 kg","um melão grande","🍈","Os rins estão completos e o fígado já processa algumas substâncias.","Entre 35 e 37 semanas pode ser feita a pesquisa de estreptococo do grupo B, conforme protocolo."],
+ 36:["≈47 cm","≈2,6 kg","um mamão formosa","🥭","Bochechas cheias: a gordura deixa o bebê mais arredondado. Ele pode começar a descer para a pelve.","As consultas passam a ser semanais. A respiração melhora quando o bebê 'encaixa'."],
+ 37:["≈49 cm","≈2,9 kg","um maço de acelga","🥬","Termo precoce: o bebê está praticamente pronto para nascer.","Fique atenta aos sinais de trabalho de parto: contrações regulares, perda de líquido ou do tampão."],
+ 38:["≈50 cm","≈3,1 kg","uma abóbora","🎃","Os órgãos estão maduros. Ele segue ganhando peso e treinando a respiração.","Mala pronta e plano definido para chegar à maternidade."],
+ 39:["≈50 cm","≈3,3 kg","uma melancia pequena","🍉","Termo completo. Os pulmões continuam amadurecendo até o nascimento.","Descanse e mantenha as consultas em dia."],
+ 40:["≈51 cm","≈3,4 kg","uma melancia","🍉","Data provável do parto! Só cerca de 1 em cada 20 bebês nasce exatamente nesse dia.","Se o parto não começar, a equipe avalia o bem-estar do bebê e os próximos passos."],
+ 41:["≈51 cm","≈3,6 kg","uma melancia grande","🍉","Termo tardio. A pele pode ficar mais seca e descamar após o nascimento.","Com 41 semanas, é recomendada avaliação da vitalidade fetal e conversa sobre indução do parto."],
+ 42:["≈52 cm","≈3,7 kg","uma melancia grande","🍉","Gestação pós-termo: o acompanhamento precisa ser mais próximo.","Siga rigorosamente a conduta da equipe que acompanha o parto."]
+};
+
+/* ---------- Exames e condutas por janela de semanas ---------- */
+const EXAMES = [
+ {de:0,ate:13,t:"Primeira consulta e exames iniciais",d:"Tipagem sanguínea e fator Rh, hemograma, glicemia de jejum, urina tipo 1 e urocultura, testes rápidos/sorologias para HIV, sífilis e hepatites B e C, toxoplasmose."},
+ {de:6,ate:13,t:"Ultrassom obstétrico inicial",d:"Confirma a gestação, o número de bebês, os batimentos e define a idade gestacional com mais precisão."},
+ {de:10,ate:20,t:"NIPT (opcional)",d:"Teste de DNA fetal no sangue materno para rastreio de alterações cromossômicas. Disponível na rede privada."},
+ {de:11,ate:14,t:"Morfológico do 1º trimestre",d:"Translucência nucal, osso nasal e rastreio de pré-eclâmpsia (Doppler das artérias uterinas), entre 11s e 13s6d."},
+ {de:20,ate:24,t:"Morfológico do 2º trimestre",d:"Avaliação detalhada da anatomia do bebê. Pode incluir a medida do colo do útero."},
+ {de:24,ate:28,t:"Curva glicêmica (TOTG 75 g)",d:"Rastreio de diabetes gestacional, quando a glicemia de jejum inicial foi normal."},
+ {de:24,ate:28,t:"Ecocardiograma fetal",d:"Avaliação do coração do bebê, quando indicada pelo médico."},
+ {de:27,ate:30,t:"Exames do 3º trimestre",d:"Repetição de hemograma, urina, sorologias (HIV, sífilis, hepatite B, toxoplasmose se não imune). Coombs indireto e anti-D se Rh negativo."},
+ {de:28,ate:36,t:"Ultrassom do 3º trimestre",d:"Crescimento, posição, placenta e líquido amniótico; com Doppler quando indicado."},
+ {de:35,ate:37,t:"Pesquisa de estreptococo do grupo B",d:"Swab vaginal e retal, conforme protocolo do serviço."},
+ {de:36,ate:42,t:"Monitorização do bem-estar fetal",d:"Avaliação semanal; cardiotocografia e ultrassom conforme indicação, principalmente a partir de 40-41 semanas."}
+];
+
+const PRENATAL = [
+ {t:"Até 12 semanas",s:"Início do pré-natal",i:["Primeira consulta o quanto antes","Exames de sangue e urina iniciais","Ultrassom de datação","Ácido fólico e atualização das vacinas"]},
+ {t:"11 a 14 semanas",s:"Rastreio do 1º trimestre",i:["Morfológico do 1º trimestre (translucência nucal)","Rastreio de pré-eclâmpsia","NIPT, se desejado/indicado"]},
+ {t:"14 a 27 semanas",s:"Consultas mensais",i:["Morfológico do 2º trimestre (20–24 sem)","Vacina dTpa a partir de 20 semanas","TOTG 75 g entre 24 e 28 semanas"]},
+ {t:"28 a 36 semanas",s:"Consultas quinzenais",i:["Vacina VSR a partir de 28 semanas","Repetição dos exames de sangue e urina","Coombs indireto e anti-D se Rh negativo","Ultrassom do 3º trimestre conforme indicação"]},
+ {t:"36 semanas até o parto",s:"Consultas semanais",i:["Pesquisa de estreptococo do grupo B (35–37 sem)","Plano de parto e visita à maternidade","Avaliação da vitalidade fetal a partir de 40–41 semanas"]}
+];
+
+const VACINAS = [
+ {ic:"🛡️",n:"dTpa (difteria, tétano e coqueluche)",q:"A partir de 20 semanas — em toda gestação",d:"Protege o bebê contra a coqueluche nos primeiros meses. Se o esquema de dT estiver incompleto, a equipe completa com dT antes."},
+ {ic:"🫁",n:"VSR (vírus sincicial respiratório)",q:"A partir de 28 semanas — em toda gestação",d:"Dose única que protege o recém-nascido contra bronquiolite grave até os 6 meses. Pode ser dada junto com as outras vacinas."},
+ {ic:"🤧",n:"Influenza (gripe)",q:"Em qualquer fase da gestação",d:"Dose anual. Gestantes são grupo prioritário."},
+ {ic:"🦠",n:"Covid-19",q:"Em qualquer fase da gestação",d:"Uma dose em cada gestação, conforme o calendário vigente."},
+ {ic:"💛",n:"Hepatite B",q:"Em qualquer fase, se não vacinada",d:"Três doses para quem não tem esquema completo."},
+ {ic:"🩹",n:"dT (dupla adulto)",q:"Para completar o esquema",d:"Indicada quando a gestante tem menos de três doses de vacina com componente tetânico."}
+];
+
+const ALERTAS = {
+ 1:["Sangramento vaginal","Dor forte no pé da barriga","Vômitos que impedem de comer ou beber","Febre","Ardência ao urinar"],
+ 2:["Sangramento ou perda de líquido pela vagina","Contrações ou cólicas regulares","Febre ou ardência ao urinar","Dor de cabeça forte, visão embaçada ou inchaço súbito no rosto e nas mãos"],
+ 3:["Bebê mexendo menos que o habitual","Perda de líquido ou sangramento","Contrações regulares antes de 37 semanas","Dor de cabeça forte, visão embaçada, dor no estômago ou inchaço súbito","Febre"]
+};
+
+const MESES = [[1,0,4],[2,5,8],[3,9,13],[4,14,17],[5,18,22],[6,23,27],[7,28,31],[8,32,35],[9,36,42]];
+
+/* ---------- Utilidades de data (UTC, sem fuso) ---------- */
+const lerData = s => { if(!s) return null; const [a,m,d]=s.split("-").map(Number); return Date.UTC(a,m-1,d); };
+const hojeUTC = () => { const h=new Date(); return Date.UTC(h.getFullYear(),h.getMonth(),h.getDate()); };
+const soma = (t,dias) => t + dias*DIA;
+const fmt = t => new Date(t).toLocaleDateString("pt-BR",{timeZone:"UTC",day:"2-digit",month:"2-digit",year:"numeric"});
+const fmtCurto = t => new Date(t).toLocaleDateString("pt-BR",{timeZone:"UTC",day:"2-digit",month:"short"}).replace(".","");
+const $ = id => document.getElementById(id);
+const plural = (n,s,p) => n===1?s:p;
+
+/* ---------- Cálculo principal ---------- */
+// Tudo é convertido para uma "DUM equivalente"; a partir dela saem IG, DPP e concepção.
+function calcular(metodo, ref){
+  let dum, conc = null;
+  if(metodo==="dum"){
+    dum = lerData($("dum").value);
+    if(!dum) throw "Informe a data da última menstruação.";
+    if(dum>ref) throw "A DUM não pode ser posterior à data do cálculo.";
+  } else if(metodo==="us"){
+    const dt = lerData($("usData").value), s=parseInt($("usSem").value,10), d=parseInt($("usDia").value,10);
+    if(!dt) throw "Informe a data do ultrassom.";
+    if(isNaN(s)||s<4||s>42) throw "Informe as semanas do laudo (entre 4 e 42).";
+    if(dt>ref) throw "A data do ultrassom não pode ser posterior à data do cálculo.";
+    dum = soma(dt, -(s*7+d));
+  } else if(metodo==="fiv"){
+    const dt = lerData($("fivData").value), dEmb=parseInt($("fivDia").value,10);
+    if(!dt) throw "Informe a data da transferência.";
+    if(dt>ref) throw "A data da transferência não pode ser posterior à data do cálculo.";
+    conc = soma(dt,-dEmb);           // dia da fertilização
+    dum  = soma(conc,-14);           // DUM equivalente
+  } else {
+    const p = lerData($("dpp").value);
+    if(!p) throw "Informe a data provável do parto.";
+    dum = soma(p,-280);
+  }
+  const diasTot = Math.round((ref-dum)/DIA);
+  if(diasTot<0) throw "Pela data informada, a gestação ainda não começou na data do cálculo.";
+  if(diasTot>44*7) throw "O resultado passa de 44 semanas. Confira as datas informadas.";
+  return { dum, conc: conc ?? soma(dum,14), dpp: soma(dum,280), ref, dias: diasTot, sem: Math.floor(diasTot/7), d: diasTot%7 };
+}
+
+function trimestre(sem){ return sem<14?1:sem<28?2:3; }
+function mesDe(sem){ for(const [m,a,b] of MESES) if(sem>=a&&sem<=b) return m; return 9; }
+function classificacao(sem){
+  if(sem<37) return null;
+  if(sem<39) return ["Termo precoce","amar"];
+  if(sem<41) return ["Termo completo","verde"];
+  if(sem<42) return ["Termo tardio","amar"];
+  return ["Pós-termo","verm"];
+}
+
+/* ---------- Render: resultado ---------- */
+let R = null, semVista = 4, painel = "bebe";
+
+function mostrar(r){
+  R = r;
+  $("rIG").innerHTML = `${r.sem} <small>${plural(r.sem,"semana","semanas")}</small> ${r.d} <small>${plural(r.d,"dia","dias")}</small>`;
+  const tri = trimestre(r.sem), cls = classificacao(r.sem);
+  let selos = `<span class="selo">${tri}º trimestre</span><span class="selo">${mesDe(r.sem)}º mês</span>`;
+  if(cls) selos += `<span class="selo ${cls[1]}">${cls[0]}</span>`;
+  else if(r.sem>=22) selos += `<span class="selo">Pré-termo se nascer agora</span>`;
+  $("rSelos").innerHTML = selos;
+  const pct = Math.min(100, r.dias/280*100);
+  $("rProg").style.width = pct+"%"; $("rPino").style.left = pct+"%";
+  $("rDPP").textContent = fmt(r.dpp);
+  const falta = Math.round((r.dpp-r.ref)/DIA);
+  $("rFalta").textContent = falta>0 ? `faltam ${falta} ${plural(falta,"dia","dias")}` : falta===0 ? "é hoje! 🎉" : `passou há ${-falta} ${plural(-falta,"dia","dias")}`;
+  $("rDUM").textContent = fmt(r.dum);
+  $("rConc").textContent = fmt(r.conc);
+  $("rRef").textContent = fmt(r.ref);
+  ["resultado","semanas","calendario"].forEach(id=>$(id).classList.remove("oculto"));
+  semVista = Math.max(4, Math.min(42, r.sem));
+  renderSemana(); renderCalendario();
+  $("resultado").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+/* ---------- Render: semana ---------- */
+function renderSemana(){
+  const s = SEM[semVista], tri = trimestre(semVista);
+  $("sTitulo").textContent = `${semVista}ª semana`;
+  $("sSub").textContent = (R && semVista===Math.max(4,Math.min(42,R.sem)) ? "semana atual · " : "") + `${tri}º trimestre · ${mesDe(semVista)}º mês`;
+  $("sEmo").textContent = s[3];
+  $("sTam").innerHTML = `Do tamanho de <b>${s[2]}</b><br>Comprimento ${s[0]}${s[1]!=="—"?` · peso ${s[1]}`:""}`;
+  $("semAnt").disabled = semVista<=4; $("semProx").disabled = semVista>=42;
+  let h="";
+  if(painel==="bebe") h = `<p>${s[4]}</p>`;
+  else if(painel==="mae") h = `<p>${s[5]}</p>`;
+  else if(painel==="exames"){
+    const lista = EXAMES.filter(e=>semVista>=e.de && semVista<=e.ate);
+    h = lista.length ? "<ul>"+lista.map(e=>`<li><b>${e.t}</b><br>${e.d}</li>`).join("")+"</ul>" : "<p>Nenhum exame específico desta semana. Mantenha as consultas de rotina.</p>";
+  } else {
+    h = "<ul>"+ALERTAS[tri].map(a=>`<li>⚠️ ${a}</li>`).join("")+"</ul><div class='alerta-box'><b>Procure atendimento imediatamente</b> se tiver algum desses sinais. Na dúvida, ligue para a maternidade ou para o SAMU (192).</div>";
+  }
+  $("sPainel").innerHTML = h;
+}
+
+/* ---------- Render: calendário ---------- */
+function renderCalendario(){
+  const m = [
+    {s:[0,0],t:"Início da gestação (DUM)",d:"Ponto de partida da contagem"},
+    {s:[2,2],t:"Concepção estimada",d:"Por volta da ovulação"},
+    {s:[6,8],t:"Ultrassom de datação",d:"Batimentos e idade gestacional"},
+    {s:[11,13.86],t:"Morfológico do 1º trimestre",d:"Translucência nucal e rastreios"},
+    {s:[14,14],t:"Início do 2º trimestre",d:""},
+    {s:[20,24],t:"Morfológico do 2º trimestre",d:"Anatomia detalhada do bebê"},
+    {s:[20,20],t:"Vacina dTpa liberada",d:"A partir de 20 semanas"},
+    {s:[24,28],t:"Curva glicêmica (TOTG)",d:"Rastreio de diabetes gestacional"},
+    {s:[28,28],t:"Início do 3º trimestre · vacina VSR",d:"Consultas passam a ser quinzenais"},
+    {s:[35,37],t:"Pesquisa de estreptococo B",d:"Conforme protocolo"},
+    {s:[37,37],t:"Bebê a termo",d:"Termo precoce a partir daqui"},
+    {s:[40,40],t:"Data provável do parto",d:""},
+    {s:[41,41],t:"Avaliação de 41 semanas",d:"Vitalidade fetal e plano de indução"}
+  ];
+  const agoraSem = R.dias/7; let marcouProx=false;
+  $("tl").innerHTML = m.map(x=>{
+    const ini = soma(R.dum, Math.round(x.s[0]*7)), fim = soma(R.dum, Math.round(x.s[1]*7));
+    let cls="", etq="";
+    if(agoraSem > x.s[1]+ (x.s[0]===x.s[1]?1:0)) { cls="feito"; etq='<span class="etq feito">feito</span>'; }
+    else if(agoraSem >= x.s[0] && x.s[0]!==x.s[1]) { cls="agora"; etq='<span class="etq agora">agora</span>'; }
+    else if(agoraSem >= x.s[0] && agoraSem < x.s[0]+1) { cls="agora"; etq='<span class="etq agora">esta semana</span>'; }
+    else if(!marcouProx){ cls="prox"; etq='<span class="etq prox">próximo</span>'; marcouProx=true; }
+    const sem = x.s[0]===x.s[1] ? `${x.s[0]} sem` : `${x.s[0]}–${Math.round(x.s[1])} sem`;
+    const data = ini===fim ? fmtCurto(ini) : `${fmtCurto(ini)} a ${fmtCurto(fim)}`;
+    return `<li class="${cls}"><div class="q">${sem} · ${data}</div><div class="t">${x.t} ${etq}</div>${x.d?`<div class="d">${x.d}</div>`:""}</li>`;
+  }).join("");
+}
+
+/* ---------- Render: conteúdo fixo ---------- */
+$("prenatal").innerHTML = PRENATAL.map(p=>`<details><summary><span>${p.t}<small>${p.s}</small></span></summary><div class="corpo"><ul>${p.i.map(i=>`<li>${i}</li>`).join("")}</ul></div></details>`).join("");
+$("vacinas").innerHTML = VACINAS.map(v=>`<div class="vac"><div class="ic">${v.ic}</div><div><b>${v.n}</b><div class="quando">${v.q}</div><p>${v.d}</p></div></div>`).join("");
+$("mesesTab").innerHTML = MESES.map(([m,a,b])=>`<li><b>${m}º mês</b> — ${m===1?"até 4":a+" a "+(m===9?"40+":b)} semanas · ${m<=3?"1º":m<=6?"2º":"3º"} trimestre</li>`).join("");
+
+/* ---------- Eventos ---------- */
+let metodo = "dum";
+document.querySelectorAll(".abas button").forEach(b=>b.onclick=()=>{
+  metodo=b.dataset.m;
+  document.querySelectorAll(".abas button").forEach(x=>x.classList.toggle("ativo",x===b));
+  document.querySelectorAll(".metodo").forEach(x=>x.classList.toggle("oculto",x.dataset.m!==metodo));
+  $("erro").style.display="none";
+});
+document.querySelectorAll(".subabas button").forEach(b=>b.onclick=()=>{
+  painel=b.dataset.p;
+  document.querySelectorAll(".subabas button").forEach(x=>x.classList.toggle("ativo",x===b));
+  renderSemana();
+});
+$("semAnt").onclick=()=>{ if(semVista>4){semVista--;renderSemana();} };
+$("semProx").onclick=()=>{ if(semVista<42){semVista++;renderSemana();} };
+$("refOutra").onchange=e=>{ $("refData").classList.toggle("oculto",!e.target.checked); if(e.target.checked && !$("refData").value) $("refData").value=new Date().toISOString().slice(0,10); };
+
+function salvar(){
+  try{
+    const ids=["dum","usData","usSem","usDia","fivData","fivDia","dpp"], o={metodo};
+    ids.forEach(i=>o[i]=$(i).value);
+    localStorage.setItem("barriguinha",JSON.stringify(o));
+  }catch(e){}
+}
+$("btnCalc").onclick=()=>{
+  const ref = $("refOutra").checked ? lerData($("refData").value) : hojeUTC();
+  try{
+    if(!ref) throw "Informe a data para o cálculo.";
+    const r = calcular(metodo, ref);
+    $("erro").style.display="none";
+    salvar(); mostrar(r);
+  }catch(msg){
+    $("erro").textContent = typeof msg==="string" ? msg : "Não foi possível calcular. Confira os dados.";
+    $("erro").style.display="block";
+    ["resultado","semanas","calendario"].forEach(id=>$(id).classList.add("oculto"));
+  }
+};
+
+// Restaura o último cálculo salvo
+try{
+  const o = JSON.parse(localStorage.getItem("barriguinha")||"null");
+  if(o){
+    ["dum","usData","usSem","usDia","fivData","fivDia","dpp"].forEach(i=>{ if(o[i]!=null) $(i).value=o[i]; });
+    const b=document.querySelector(`.abas button[data-m="${o.metodo}"]`); if(b){ b.click(); $("btnCalc").click(); window.scrollTo(0,0); }
+  }
+}catch(e){}
+
+// Expõe para testes
+window.__barriguinha = { calcular, trimestre, mesDe, classificacao };
+})();
+</script>
+</body>
+</html>
